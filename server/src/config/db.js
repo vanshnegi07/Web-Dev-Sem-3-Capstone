@@ -5,6 +5,20 @@ const env = require('./env');
 
 let activeDb = null;
 
+function readSchemaSql() {
+  const candidates = [
+    path.join(__dirname, 'schema.sql'),
+    path.resolve(process.cwd(), 'server/src/config/schema.sql'),
+    path.resolve(process.cwd(), 'src/config/schema.sql'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return fs.readFileSync(candidate, 'utf8');
+    }
+  }
+  throw new Error(`Unable to locate schema.sql. Checked: ${candidates.join(', ')}`);
+}
+
 function initDb(dbPath = env.dbPath) {
   if (dbPath !== ':memory:') {
     const dir = path.dirname(dbPath);
@@ -19,7 +33,7 @@ function initDb(dbPath = env.dbPath) {
     db.exec('PRAGMA journal_mode = WAL;');
   }
 
-  const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+  const schemaSql = readSchemaSql();
   db.exec(schemaSql);
 
   activeDb = db;

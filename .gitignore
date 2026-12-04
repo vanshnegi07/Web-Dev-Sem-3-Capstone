@@ -19,6 +19,7 @@ server/data/*.db
 client/dist/
 dist/
 coverage/
+.netlify/
 
 # OS & editor
 .DS_Store

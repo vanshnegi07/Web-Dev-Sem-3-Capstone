@@ -12,9 +12,14 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware'
 function createApp() {
   const app = express();
 
+  const allowedOrigins = env.clientOrigin
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   app.use(
     cors({
-      origin: env.clientOrigin === '*' ? true : env.clientOrigin.split(',').map((s) => s.trim()),
+      origin: env.clientOrigin === '*' || env.isServerless ? true : allowedOrigins,
       credentials: true,
     })
   );
