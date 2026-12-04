@@ -1,7 +1,21 @@
 const fs = require('fs');
 const path = require('path');
-const { DatabaseSync } = require('node:sqlite');
 const env = require('./env');
+
+function loadDatabaseSync() {
+  if (typeof process.getBuiltinModule === 'function') {
+    const mod = process.getBuiltinModule('node:sqlite');
+    if (mod && mod.DatabaseSync) {
+      return mod.DatabaseSync;
+    }
+  }
+  const spec = 'node' + ':sqlite';
+  // eslint-disable-next-line global-require, import/no-dynamic-require
+  const mod = require(spec);
+  return mod.DatabaseSync;
+}
+
+const DatabaseSync = loadDatabaseSync();
 
 let activeDb = null;
 
